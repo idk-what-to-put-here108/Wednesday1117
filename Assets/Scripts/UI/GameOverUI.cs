@@ -9,6 +9,10 @@ public class GameOverUI : MonoBehaviour
     [SerializeField] private Image fader;
     [SerializeField] private GameObject menuPanel;
 
+    [Header("CheckPoint")]
+    [SerializeField] private SaveManager saveManager;
+    [SerializeField] private GameObject player;
+
     [Header("Settings")]
     [SerializeField] private float fadeDuration = 1.0f;
 
@@ -19,10 +23,51 @@ public class GameOverUI : MonoBehaviour
         fader.color = new Color(0, 0, 0, 0);
     }
 
+    public void LoadFromCheckPoint()
+    {
+        Vector3 playerpos = saveManager.LoadGame();
+
+        if (playerpos != null)
+        {
+            player.SetActive(true);
+
+            player.transform.position = playerpos;
+
+            Player playerScript = player.GetComponent<Player>();
+            if (playerScript != null)
+            {
+                playerScript.ResetState();
+            }
+
+
+            Rigidbody2D rBody = player.GetComponent<Rigidbody2D>();
+            if(rBody != null)
+            {
+                rBody.linearVelocity = Vector2.zero;
+                rBody.gravityScale = 5f;
+                rBody.simulated = true;
+            }
+
+            Collider2D col = player.GetComponent<Collider2D>();
+            if(col != null)
+            {
+                col.enabled = true;
+            }
+
+            menuPanel.SetActive(false);
+            fader.color = new Color(0, 0, 0, 0);
+        }
+        else
+        {
+            Debug.LogError("No Checkpoint file found");
+        }
+    }
+
     public void ShowGameOver()
     {
         StartCoroutine(GameOverSequence());
     }
+
 
     private IEnumerator GameOverSequence()
     {
